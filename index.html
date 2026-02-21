@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>退休倒计时</title>
+  <style>
+    :root{
+      --text:#0f172a;
+      --muted:rgba(15,23,42,.65);
+      --border:rgba(255,255,255,.35);
+      --card:rgba(255,255,255,.70);
+      --shadow: 0 10px 30px rgba(2,6,23,.14);
+      --shadow2: 0 6px 18px rgba(2,6,23,.10);
+      --danger:#b00020;
+      --accent:#0f172a;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC","Microsoft YaHei", Arial, sans-serif;
+      color:var(--text);
+
+      /* Singapore scenic background */
+      background-image:
+        linear-gradient(to bottom, rgba(255,255,255,.20), rgba(255,255,255,.45)),
+        url("https://images.unsplash.com/photo-1752854054546-e4e9dd13b283?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=70&w=2400");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(255,255,255,.55), rgba(255,255,255,0)),
+        radial-gradient(1200px 600px at 90% 20%, rgba(255,255,255,.45), rgba(255,255,255,0)),
+        linear-gradient(to bottom, rgba(255,255,255,.45), rgba(255,255,255,.70));
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index:-1;
+    }
+
+    header{
+      padding:28px 16px 6px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    .titleRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+    .logo{
+      width:40px;height:40px;
+      border-radius:14px;
+      background:rgba(255,255,255,.65);
+      border:1px solid var(--border);
+      box-shadow: var(--shadow2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    h1{ margin:0; font-size:28px; letter-spacing:0.2px; }
+
+    .badge{
+      display:inline-block;
+      padding:2px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.55);
+      font-size:12px;
+      color:rgba(15,23,42,.7);
+      vertical-align:middle;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 10px rgba(2,6,23,.06);
+    }
+
+    .sub{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.55;
+      max-width:900px;
+    }
+
+    main{
+      max-width:1100px;
+      margin:0 auto;
+      padding:16px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:16px;
+    }
+    @media (min-width: 980px){
+      main{ grid-template-columns: 420px 1fr; align-items:start; }
+    }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius:18px;
+      background: var(--card);
+      padding:16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(2,6,23,.18);
+    }
+
+    .card h2{
+      margin:0 0 12px;
+      font-size:16px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.55);
+      font-size:12px;
+      color: rgba(15,23,42,.70);
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      color: rgba(15,23,42,.65);
+      margin:10px 0 6px;
+    }
+
+    input, select, button{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.78);
+      font-size:14px;
+      outline:none;
+      box-shadow: 0 1px 0 rgba(255,255,255,.9) inset;
+      transition: border-color .15s ease, transform .06s ease;
+    }
+    input:focus, select:focus{ border-color: rgba(15,23,42,.25); }
+    button:active{ transform: translateY(1px); }
+
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color: rgba(15,23,42,.62);
+      line-height:1.5;
+    }
+
+    .btnrow{ display:flex; gap:10px; margin-top:12px; }
+    button{
+      cursor:pointer;
+      border:1px solid rgba(15,23,42,.15);
+      background: linear-gradient(180deg, rgba(15,23,42,.95), rgba(15,23,42,.85));
+      color:#fff;
+      font-weight:800;
+      box-shadow: 0 10px 18px rgba(2,6,23,.18);
+    }
+    button.secondary{
+      background: rgba(255,255,255,.80);
+      color: var(--accent);
+      font-weight:800;
+      box-shadow: 0 10px 18px rgba(2,6,23,.10);
+    }
+
+    .switchline{
+      display:flex; gap:10px; align-items:center; margin-top:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(15,23,42,.18);
+      background: rgba(255,255,255,.55);
+    }
+    .switchline input[type="checkbox"]{ width:auto; }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+    }
+    @media (min-width: 600px){
+      .kpis{ grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi{
+      border:1px solid rgba(255,255,255,.45);
+      border-radius:18px;
+      background: rgba(255,255,255,.72);
+      padding:14px 12px;
+      text-align:center;
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .kpi .num{
+      font-size:28px;
+      font-weight:900;
+      line-height:1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .lab{
+      margin-top:6px;
+      font-size:12px;
+      color: rgba(15,23,42,.62);
+    }
+
+    .big{
+      margin-top:12px;
+      padding:14px 12px;
+      border:1px solid rgba(255,255,255,.45);
+      border-radius:18px;
+      background: rgba(255,255,255,.72);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .big .title{
+      font-size:13px;
+      color: rgba(15,23,42,.62);
+      margin-bottom:6px;
+    }
+    .big .value{
+      font-size:16px;
+      font-weight:900;
+      line-height:1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .warn{
+      margin-top:10px;
+      color:var(--danger);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding:10px 16px 30px;
+      color: rgba(15,23,42,.62);
+      font-size:12px;
+      line-height:1.55;
+    }
+    footer a{ color: rgba(15,23,42,.75); }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="titleRow">
+      <div class="logo">⏳</div>
+      <h1>退休倒计时 <span class="badge" id="nowBadge"></span></h1>
+    </div>
+    <p class="sub">
+      输入年龄/性别/地点，系统给出默认退休年龄（可修改），并实时倒计时。<br/>
+      输入年收入与年增长率（可用地点 CPI 估算），估算退休前累计收入；收入币种可选人民币/新币。
+    </p>
+  </header>
+
+  <main>
+    <!-- LEFT -->
+    <section class="card">
+      <h2>基本信息 <span class="chip">简洁模式</span></h2>
+
+      <div class="row">
+        <div>
+          <label for="age">当前年龄</label>
+          <input id="age" type="number" min="0" max="120" step="1" placeholder="例如：38" />
+        </div>
+        <div>
+          <label for="sex">性别</label>
+          <select id="sex">
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="country">所在地点（政策默认值）</label>
+      <select id="country">
+        <option value="sg">🇸🇬 新加坡</option>
+        <option value="sh">🏙️ 中国上海</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label for="retireAge">退休年龄（可修改）</label>
+          <input id="retireAge" type="number" min="0" max="120" step="1" />
+        </div>
+        <div>
+          <label for="dob">生日（可选，更准确）</label>
+          <input id="dob" type="date" />
+        </div>
+      </div>
+
+      <h2 style="margin-top:16px;">收入预估 <span class="chip">币种可选</span></h2>
+
+      <div class="row">
+        <div>
+          <label for="incomeCurrency">年收入币种</label>
+          <select id="incomeCurrency">
+            <option value="CNY">人民币（CNY）</option>
+            <option value="SGD">新币（SGD）</option>
+          </select>
+        </div>
+        <div>
+          <label for="income">当前年收入</label>
+          <input id="income" type="number" min="0" step="1000" placeholder="例如：300000" />
+        </div>
+      </div>
+
+      <div class="switchline">
+        <input id="useCpi" type="checkbox" />
+        <label for="useCpi" style="margin:0; color:var(--text); font-size:13px;">
+          使用地点 CPI 估算为年增长率（可再手动微调）
+        </label>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="growthPreset">年增长率（%）</label>
+          <select id="growthPreset">
+            <option value="0">0%</option>
+            <option value="1">1%</option>
+            <option value="2">2%</option>
+            <option value="3">3%</option>
+            <option value="5" selected>5%</option>
+            <option value="8">8%</option>
+            <option value="10">10%</option>
+            <option value="custom">自定义…</option>
+          </select>
+        </div>
+        <div>
+          <label for="growthCustom">自定义增长率（%）</label>
+          <input id="growthCustom" type="number" min="-50" max="100" step="0.1" placeholder="例如：4.5" />
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button id="apply">开始计算</button>
+        <button class="secondary" id="reset">恢复政策默认</button>
+      </div>
+
+      <div class="hint" id="policyHint"></div>
+      <div class="hint" id="incomeHint"></div>
+      <div class="warn" id="warn" style="display:none;"></div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="card">
+      <h2>倒计时 <span class="chip">实时刷新</span></h2>
+
+      <div class="kpis">
+        <div class="kpi"><div class="num" id="d">—</div><div class="lab">天</div></div>
+        <div class="kpi"><div class="num" id="h">—</div><div class="lab">小时</div></div>
+        <div class="kpi"><div class="num" id="m">—</div><div class="lab">分钟</div></div>
+        <div class="kpi"><div class="num" id="s">—</div><div class="lab">秒</div></div>
+      </div>
+
+      <div class="big">
+        <div class="title">预计退休日期</div>
+        <div class="value" id="retireDateText">—</div>
+      </div>
+
+      <div class="big">
+        <div class="title">距离退休（年，按 365.2425 天/年换算）</div>
+        <div class="value" id="yearsLeftText">—</div>
+      </div>
+
+      <div class="big">
+        <div class="title">退休前预计累计收入（按所选收入币种）</div>
+        <div class="value" id="earningsText">—</div>
+      </div>
+
+      <div class="big">
+        <div class="title">你的设置</div>
+        <div class="value" id="summary">—</div>
+      </div>
+
+      <div class="hint">
+        口径：年收入按固定比例增长；最后不足一年按比例折算。累计收入币种与“年收入币种”一致。
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div style="opacity:.85">
+      背景图：Unsplash（Hanna Lazar / Gardens by the Bay）。
+    </div>
+  </footer>
+
+  <script>
+    // ===== Utilities =====
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const fmtDateTime = (dt) => {
+      const y = dt.getFullYear();
+      const mo = pad2(dt.getMonth()+1);
+      const d = pad2(dt.getDate());
+      const h = pad2(dt.getHours());
+      const mi = pad2(dt.getMinutes());
+      const s = pad2(dt.getSeconds());
+      return `${y}-${mo}-${d} ${h}:${mi}:${s}`;
+    };
+    const fmtMoney = (num, currency) => {
+      if (!Number.isFinite(num)) return "—";
+      return num.toLocaleString("zh-Hans-CN", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: currency === "SGD" ? 2 : 0
+      });
+    };
+
+    function showNowBadge(){
+      document.getElementById("nowBadge").textContent = fmtDateTime(new Date());
+    }
+
+    // ===== Policy defaults (simplified) =====
+    function policyDefaultRetireAge(country, sex){
+      const now = new Date();
+      if(country === "sg"){
+        const change = new Date("2026-07-01T00:00:00");
+        return now < change ? 63 : 64;
+      }
+      if(country === "sh") return sex === "male" ? 60 : 55;
+      return 60;
+    }
+    function policyHintText(country){
+      if(country === "sg"){
+        return `🇸🇬 新加坡：法定退休年龄目前为 63；自 2026-07-01 起提高到 64（具体适用与出生日期有关）。`;
+      }
+      return `🏙️ 中国上海：退休年龄存在渐进调整与差异化情况；本工具默认（男60/女55），你可自行修改。`;
+    }
+
+    // ===== CPI estimate defaults (editable by user) =====
+    const CPI_DEFAULT = { sg: 2.0, sh: 2.0 };
+    function incomeHintText(country){
+      const cName = country === "sg" ? "🇸🇬 新加坡" : "🏙️ 中国上海";
+      return `若勾选“使用地点 CPI”，系统默认使用 ${cName} CPI 估算值：${CPI_DEFAULT[country].toFixed(1)}%（你仍可手动微调）。`;
+    }
+
+    // ===== Retirement date estimation =====
+    function estimateDOB(age, dobStr){
+      if(dobStr){
+        const dt = new Date(dobStr + "T00:00:00");
+        if(!isNaN(dt.getTime())) return dt;
+      }
+      const now = new Date();
+      const approx = new Date(now);
+      approx.setHours(0,0,0,0);
+      approx.setFullYear(approx.getFullYear() - age);
+      return approx;
+    }
+    function retirementDateFromDOB(dob, retireAge){
+      const r = new Date(dob);
+      r.setFullYear(r.getFullYear() + retireAge);
+      r.setHours(0,0,0,0);
+      return r;
+    }
+
+    // ===== Earnings model =====
+    // remainingYears t (float), income0 per year, growth g (e.g. 0.05)
+    function calcEarningsUntilRetire(income0, growthRate, remainingYears){
+      if(!Number.isFinite(income0) || income0 < 0) return NaN;
+      if(!Number.isFinite(growthRate)) return NaN;
+      if(!Number.isFinite(remainingYears)) return NaN;
+      if(remainingYears <= 0) return 0;
+
+      const t = remainingYears;
+      const yearsInt = Math.floor(t);
+      const frac = t - yearsInt;
+
+      let total = 0;
+      const onePlus = 1 + growthRate;
+      if(onePlus <= 0) return income0 * Math.min(Math.max(t,0),1);
+
+      for(let k=0; k<yearsInt; k++){
+        total += income0 * Math.pow(onePlus, k);
+      }
+      total += income0 * Math.pow(onePlus, yearsInt) * frac;
+      return total;
+    }
+
+    // ===== DOM =====
+    const els = {
+      age: document.getElementById("age"),
+      sex: document.getElementById("sex"),
+      country: document.getElementById("country"),
+      retireAge: document.getElementById("retireAge"),
+      dob: document.getElementById("dob"),
+
+      incomeCurrency: document.getElementById("incomeCurrency"),
+      income: document.getElementById("income"),
+      useCpi: document.getElementById("useCpi"),
+      growthPreset: document.getElementById("growthPreset"),
+      growthCustom: document.getElementById("growthCustom"),
+
+      policyHint: document.getElementById("policyHint"),
+      incomeHint: document.getElementById("incomeHint"),
+      warn: document.getElementById("warn"),
+
+      d: document.getElementById("d"),
+      h: document.getElementById("h"),
+      m: document.getElementById("m"),
+      s: document.getElementById("s"),
+      retireDateText: document.getElementById("retireDateText"),
+      yearsLeftText: document.getElementById("yearsLeftText"),
+      earningsText: document.getElementById("earningsText"),
+      summary: document.getElementById("summary"),
+
+      apply: document.getElementById("apply"),
+      reset: document.getElementById("reset"),
+    };
+
+    let timer = null;
+    let targetRetireDate = null;
+
+    function loadSaved(){
+      try{
+        const raw = localStorage.getItem("retireCountdown_currencyInput_v1");
+        if(!raw) return;
+        const s = JSON.parse(raw);
+
+        if(s.age != null) els.age.value = s.age;
+        if(s.sex) els.sex.value = s.sex;
+        if(s.country) els.country.value = s.country;
+        if(s.retireAge != null) els.retireAge.value = s.retireAge;
+        if(s.dob) els.dob.value = s.dob;
+
+        if(s.incomeCurrency) els.incomeCurrency.value = s.incomeCurrency;
+        if(s.income != null) els.income.value = s.income;
+        if(s.useCpi != null) els.useCpi.checked = s.useCpi;
+        if(s.growthPreset) els.growthPreset.value = s.growthPreset;
+        if(s.growthCustom != null) els.growthCustom.value = s.growthCustom;
+      }catch(e){}
+    }
+
+    function save(){
+      const s = {
+        age: els.age.value ? Number(els.age.value) : null,
+        sex: els.sex.value,
+        country: els.country.value,
+        retireAge: els.retireAge.value ? Number(els.retireAge.value) : null,
+        dob: els.dob.value || "",
+
+        incomeCurrency: els.incomeCurrency.value,
+        income: els.income.value ? Number(els.income.value) : null,
+        useCpi: els.useCpi.checked,
+        growthPreset: els.growthPreset.value,
+        growthCustom: els.growthCustom.value ? Number(els.growthCustom.value) : null
+      };
+      localStorage.setItem("retireCountdown_currencyInput_v1", JSON.stringify(s));
+    }
+
+    function setWarn(msg){
+      if(!msg){
+        els.warn.style.display = "none";
+        return;
+      }
+      els.warn.textContent = msg;
+      els.warn.style.display = "block";
+    }
+
+    function refreshHints(){
+      els.policyHint.textContent = policyHintText(els.country.value);
+      els.incomeHint.textContent = incomeHintText(els.country.value);
+    }
+
+    function applyCpiIfNeeded(){
+      if(!els.useCpi.checked) return;
+      els.growthPreset.value = "custom";
+      els.growthCustom.value = CPI_DEFAULT[els.country.value].toFixed(1);
+      els.growthCustom.disabled = false;
+    }
+
+    function getGrowthRate(){
+      if(els.useCpi.checked){
+        const v = Number(els.growthCustom.value);
+        if(Number.isFinite(v)) return v / 100;
+        return CPI_DEFAULT[els.country.value] / 100;
+      }
+      const preset = els.growthPreset.value;
+      if(preset === "custom"){
+        const v = Number(els.growthCustom.value);
+        if(!Number.isFinite(v)) return NaN;
+        return v / 100;
+      }
+      return Number(preset) / 100;
+    }
+
+    function resetToPolicyDefault(){
+      els.retireAge.value = policyDefaultRetireAge(els.country.value, els.sex.value);
+      refreshHints();
+      setWarn("");
+      save();
+      if(els.age.value) startCountdown();
+    }
+
+    function startCountdown(){
+      const age = Number(els.age.value);
+      const retireAge = Number(els.retireAge.value);
+      const dobStr = els.dob.value;
+
+      refreshHints();
+      applyCpiIfNeeded();
+
+      if(!Number.isFinite(age) || age < 0 || age > 120){
+        setWarn("请填写正确的当前年龄（0-120）。");
+        return;
+      }
+      if(!Number.isFinite(retireAge) || retireAge < 0 || retireAge > 120){
+        setWarn("请填写正确的退休年龄（0-120）。");
+        return;
+      }
+      if(retireAge < age){
+        setWarn("退休年龄小于当前年龄：你可能已经退休或需要调整退休年龄。");
+      }else{
+        setWarn("");
+      }
+
+      const dob = estimateDOB(age, dobStr);
+      targetRetireDate = retirementDateFromDOB(dob, retireAge);
+
+      const countryName = els.country.value === "sg" ? "🇸🇬 新加坡" : "🏙️ 中国上海";
+      const sexName = els.sex.value === "male" ? "男" : "女";
+      const dobNote = dobStr ? `生日：${dobStr}` : "生日：未填写（按今天刚满该年龄估算）";
+      const cur = els.incomeCurrency.value;
+
+      els.summary.textContent =
+        `地点：${countryName}｜性别：${sexName}｜当前年龄：${age}｜退休年龄：${retireAge}｜${dobNote}｜收入币种：${cur}`;
+
+      els.retireDateText.textContent = fmtDateTime(targetRetireDate);
+
+      save();
+
+      if(timer) clearInterval(timer);
+      tick();
+      timer = setInterval(tick, 1000);
+    }
+
+    function tick(){
+      showNowBadge();
+
+      if(!targetRetireDate){
+        els.d.textContent = els.h.textContent = els.m.textContent = els.s.textContent = "—";
+        els.yearsLeftText.textContent = "—";
+        els.earningsText.textContent = "—";
+        return;
+      }
+
+      const now = new Date();
+      let diff = targetRetireDate.getTime() - now.getTime();
+
+      if(diff <= 0){
+        els.d.textContent = "0"; els.h.textContent = "0"; els.m.textContent = "0"; els.s.textContent = "0";
+        els.yearsLeftText.textContent = "0.0000";
+        els.earningsText.textContent = fmtMoney(0, els.incomeCurrency.value);
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      els.d.textContent = String(days);
+      els.h.textContent = String(hours);
+      els.m.textContent = String(minutes);
+      els.s.textContent = String(seconds);
+
+      const yearsLeft = diff / (365.2425 * 24 * 3600 * 1000);
+      els.yearsLeftText.textContent = yearsLeft.toFixed(4);
+
+      const income0 = Number(els.income.value);
+      const g = getGrowthRate();
+      const currency = els.incomeCurrency.value;
+
+      if(!els.income.value){
+        els.earningsText.textContent = "（请填写年收入）";
+        return;
+      }
+      if(!Number.isFinite(income0) || income0 < 0){
+        els.earningsText.textContent = "（年收入需为非负数字）";
+        return;
+      }
+      if(!Number.isFinite(g) || g < -0.5 || g > 1.0){
+        els.earningsText.textContent = "（增长率不合理，请检查）";
+        return;
+      }
+
+      const total = calcEarningsUntilRetire(income0, g, yearsLeft);
+      els.earningsText.textContent = fmtMoney(total, currency);
+    }
+
+    // ===== Events =====
+    els.country.addEventListener("change", () => {
+      refreshHints();
+      if(els.useCpi.checked) applyCpiIfNeeded();
+      save();
+      if(targetRetireDate) startCountdown();
+    });
+
+    els.sex.addEventListener("change", () => { refreshHints(); save(); });
+
+    els.incomeCurrency.addEventListener("change", () => {
+      save();
+      if(targetRetireDate) tick();
+    });
+
+    els.useCpi.addEventListener("change", () => {
+      refreshHints();
+      if(els.useCpi.checked) applyCpiIfNeeded();
+      save();
+      if(targetRetireDate) startCountdown();
+    });
+
+    els.growthPreset.addEventListener("change", () => {
+      if(els.growthPreset.value === "custom"){
+        els.growthCustom.disabled = false;
+        if(!els.growthCustom.value) els.growthCustom.value = "5.0";
+      }else{
+        els.growthCustom.disabled = true;
+      }
+      save();
+      if(targetRetireDate) tick();
+    });
+
+    els.growthCustom.addEventListener("input", () => { save(); if(targetRetireDate) tick(); });
+    els.income.addEventListener("input", () => { save(); if(targetRetireDate) tick(); });
+
+    els.apply.addEventListener("click", startCountdown);
+    els.reset.addEventListener("click", resetToPolicyDefault);
+
+    ["age","retireAge","income","growthCustom"].forEach(id=>{
+      document.getElementById(id).addEventListener("keydown", (e)=>{
+        if(e.key === "Enter") startCountdown();
+      });
+    });
+
+    // ===== Init =====
+    loadSaved();
+    refreshHints();
+    showNowBadge();
+
+    if(!els.retireAge.value){
+      els.retireAge.value = policyDefaultRetireAge(els.country.value, els.sex.value);
+    }
+
+    if(els.growthPreset.value === "custom" || els.useCpi.checked){
+      els.growthCustom.disabled = false;
+      if(els.useCpi.checked) applyCpiIfNeeded();
+    }else{
+      els.growthCustom.disabled = true;
+    }
+
+    if(els.age.value){
+      startCountdown();
+    }
+  </script>
+</body>
+</html>
